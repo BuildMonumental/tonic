@@ -51,7 +51,7 @@ where
     pub fn new(codec: T) -> Self {
         Self {
             codec,
-            accept_compression_encodings: EnabledCompressionEncodings::default(),
+            accept_compression_encodings: crate::codec::compression::all_enabled_encodings(),
             send_compression_encodings: EnabledCompressionEncodings::default(),
             max_decoding_message_size: None,
             max_encoding_message_size: None,
