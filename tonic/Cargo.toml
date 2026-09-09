@@ -54,6 +54,12 @@ transport = ["server", "channel"]
 # name = "bench_main"
 # harness = false
 
+## Enables compression on every client and server by default, instead of
+## requiring `accept_compressed`/`send_compressed` on each stub. Off upstream:
+## the default is a deployment policy, not a library one, and tonic's own tests
+## assert the opt-in behaviour.
+compression-by-default = []
+
 [dependencies]
 base64 = "0.22"
 bytes = "1.0"

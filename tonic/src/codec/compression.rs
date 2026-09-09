@@ -8,6 +8,24 @@ use std::{borrow::Cow, fmt};
 #[cfg(feature = "zstd")]
 use zstd::stream::read::{Decoder, Encoder};
 
+/// The encodings enabled unless the caller says otherwise: every codec compiled in.
+///
+/// Upstream tonic enables none, so a client that never calls `accept_compressed`
+/// silently receives full-size responses from a server that offers compression —
+/// nothing errors, the bytes are simply larger. Accepting is free in both
+/// directions: a peer only ever compresses what the other side said it can read.
+pub(crate) fn all_enabled_encodings() -> EnabledCompressionEncodings {
+    #[allow(unused_mut)]
+    let mut encodings = EnabledCompressionEncodings::default();
+    #[cfg(all(feature = "compression-by-default", feature = "gzip"))]
+    encodings.enable(CompressionEncoding::Gzip);
+    #[cfg(all(feature = "compression-by-default", feature = "zstd"))]
+    encodings.enable(CompressionEncoding::Zstd);
+    #[cfg(all(feature = "compression-by-default", feature = "deflate"))]
+    encodings.enable(CompressionEncoding::Deflate);
+    encodings
+}
+
 pub(crate) const ENCODING_HEADER: &str = "grpc-encoding";
 pub(crate) const ACCEPT_ENCODING_HEADER: &str = "grpc-accept-encoding";
 
