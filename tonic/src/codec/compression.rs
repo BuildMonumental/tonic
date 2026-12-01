@@ -14,16 +14,37 @@ use zstd::stream::read::{Decoder, Encoder};
 /// silently receives full-size responses from a server that offers compression —
 /// nothing errors, the bytes are simply larger. Accepting is free in both
 /// directions: a peer only ever compresses what the other side said it can read.
+///
+/// zstd comes first: a client lists its accepted encodings in this order in
+/// `grpc-accept-encoding`, and a server answers with the first one it knows.
+/// zstd compresses better than gzip and uses less CPU.
 pub(crate) fn all_enabled_encodings() -> EnabledCompressionEncodings {
     #[allow(unused_mut)]
     let mut encodings = EnabledCompressionEncodings::default();
-    #[cfg(all(feature = "compression-by-default", feature = "gzip"))]
-    encodings.enable(CompressionEncoding::Gzip);
     #[cfg(all(feature = "compression-by-default", feature = "zstd"))]
     encodings.enable(CompressionEncoding::Zstd);
+    #[cfg(all(feature = "compression-by-default", feature = "gzip"))]
+    encodings.enable(CompressionEncoding::Gzip);
     #[cfg(all(feature = "compression-by-default", feature = "deflate"))]
     encodings.enable(CompressionEncoding::Deflate);
     encodings
+}
+
+/// The encoding a client compresses its requests with under
+/// `compression-by-default`, and none without it.
+///
+/// gzip rather than zstd: it is the encoding every gRPC implementation accepts,
+/// and a request compressed with something the server cannot read fails outright
+/// rather than degrading.
+pub(crate) fn default_send_encoding() -> Option<CompressionEncoding> {
+    #[cfg(all(feature = "compression-by-default", feature = "gzip"))]
+    {
+        Some(CompressionEncoding::Gzip)
+    }
+    #[cfg(not(all(feature = "compression-by-default", feature = "gzip")))]
+    {
+        None
+    }
 }
 
 pub(crate) const ENCODING_HEADER: &str = "grpc-encoding";

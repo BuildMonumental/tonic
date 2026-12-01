@@ -61,7 +61,7 @@ impl<T> Grpc<T> {
             inner,
             config: GrpcConfig {
                 origin,
-                send_compression_encodings: None,
+                send_compression_encodings: crate::codec::compression::default_send_encoding(),
                 accept_compression_encodings: crate::codec::compression::all_enabled_encodings(),
                 max_decoding_message_size: None,
                 max_encoding_message_size: None,
